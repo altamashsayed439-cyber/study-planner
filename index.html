@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Study Planner</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            text-align: center;
+            padding: 30px 15px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            margin-bottom: 10px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px #00000010;
+        }
+
+        .stat-card h2 {
+            color: #2563eb;
+            margin-bottom: 8px;
+        }
+
+        .planner, .task-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px #00000010;
+        }
+
+        h2 {
+            margin-bottom: 18px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 12px 18px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .task {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: #f8fafc;
+            border-left: 4px solid #2563eb;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .task.completed {
+            opacity: 0.6;
+            border-left-color: #16a34a;
+        }
+
+        .task.completed .task-name {
+            text-decoration: line-through;
+        }
+
+        .task small {
+            display: block;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .complete-btn {
+            background: #16a34a;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+        }
+
+        .empty {
+            color: #64748b;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .progress-bar {
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: #16a34a;
+            transition: width 0.3s;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .task {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .task-actions {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>📚 Student Study Planner</h1>
+        <p>Plan your day. Track your progress. Achieve your goals!</p>
+        <p id="today"></p>
+    </header>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <h2 id="total">0</h2>
+            <p>Total Tasks</p>
+        </div>
+
+        <div class="stat-card">
+            <h2 id="completed">0</h2>
+            <p>Completed</p>
+        </div>
+
+        <div class="stat-card">
+            <h2 id="pending">0</h2>
+            <p>Pending</p>
+        </div>
+
+    </section>
+
+    <section class="planner">
+
+        <h2>➕ Add Study Task</h2>
+
+        <input type="text" id="subject"
+            placeholder="Enter subject or task name">
+
+        <input type="date" id="date">
+
+        <input type="time" id="time">
+
+        <select id="priority">
+            <option value="High">High Priority</option>
+            <option value="Medium">Medium Priority</option>
+            <option value="Low">Low Priority</option>
+        </select>
+
+        <button onclick="addTask()">Add Task</button>
+
+    </section>
+
+    <section class="task-section">
+
+        <h2>📖 My Study Tasks</h2>
+
+        <div id="taskList">
+            <p class="empty">No tasks added yet. Start planning!</p>
+        </div>
+
+    </section>
+
+    <section class="planner">
+
+        <h2>📊 Study Progress</h2>
+
+        <p id="percentage">0% Completed</p>
+
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+
+    </section>
+
+    <footer>
+        <p>Made with ❤️ for Students</p>
+        <p>Student Study Planner © 2026</p>
+    </footer>
+
+</div>
+
+<script>
+
+    let tasks = JSON.parse(localStorage.getItem("studyTasks")) || [];
+
+    document.getElementById("today").textContent =
+        new Date().toDateString();
+
+    document.getElementById("date").value =
+        new Date().toISOString().split("T")[0];
+
+    function saveTasks() {
+        localStorage.setItem("studyTasks", JSON.stringify(tasks));
+    }
+
+    function addTask() {
+
+        const subject = document.getElementById("subject").value.trim();
+        const date = document.getElementById("date").value;
+        const time = document.getElementById("time").value;
+        const priority = document.getElementById("priority").value;
+
+        if (!subject || !date || !time) {
+            alert("Please fill in all fields!");
+            return;
+        }
+
+        tasks.push({
+            id: Date.now(),
+            subject,
+            date,
+            time,
+            priority,
+            completed: false
+        });
+
+        saveTasks();
+        displayTasks();
+
+        document.getElementById("subject").value = "";
+        document.getElementById("time").value = "";
+    }
+
+    function completeTask(id) {
+
+        tasks = tasks.map(task =>
+            task.id === id
+                ? {...task, completed: !task.completed}
+                : task
+        );
+
+        saveTasks();
+        displayTasks();
+    }
+
+    function deleteTask(id) {
+
+        if (confirm("Delete this task?")) {
+            tasks = tasks.filter(task => task.id !== id);
+            saveTasks();
+            displayTasks();
+        }
+    }
+
+    function displayTasks() {
+
+        const taskList = document.getElementById("taskList");
+
+        taskList.innerHTML = "";
+
+        if (tasks.length === 0) {
+            taskList.innerHTML =
+                '<p class="empty">No tasks added yet. Start planning!</p>';
+        }
+
+        tasks.sort((a, b) =>
+            (a.date + a.time).localeCompare(b.date + b.time)
+        );
+
+        tasks.forEach(task => {
+
+            const div = document.createElement("div");
+
+            div.className = "task" +
+                (task.completed ? " completed" : "");
+
+            const details = document.createElement("div");
+            const name = document.createElement("strong");
+            name.className = "task-name";
+            name.textContent = task.subject;
+
+            const info = document.createElement("small");
+            info.textContent =
+                `${task.date} | ${task.time} | Priority: ${task.priority}`;
+
+            details.append(name, info);
+
+            const actions = document.createElement("div");
+            actions.className = "task-actions";
+
+            const completeBtn = document.createElement("button");
+            completeBtn.className = "complete-btn";
+            completeBtn.textContent =
+                task.completed ? "Undo" : "Done";
+
+            completeBtn.onclick = () => completeTask(task.id);
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "delete-btn";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.onclick = () => deleteTask(task.id);
+
+            actions.append(completeBtn, deleteBtn);
+            div.append(details, actions);
+            taskList.appendChild(div);
+
+        });
+
+        updateStats();
+    }
+
+    function updateStats() {
+
+        const total = tasks.length;
+
+        const completed = tasks.filter(
+            task => task.completed
+        ).length;
+
+        const pending = total - completed;
+
+        const percentage = total === 0
+            ? 0
+            : Math.round((completed / total) * 100);
+
+        document.getElementById("total").textContent = total;
+        document.getElementById("completed").textContent = completed;
+        document.getElementById("pending").textContent = pending;
+
+        document.getElementById("percentage").textContent =
+            percentage + "% Completed";
+
+        document.getElementById("progress").style.width =
+            percentage + "%";
+    }
+
+    displayTasks();
+
+</script>
+
+</body>
+</html>
